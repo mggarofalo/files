@@ -1,0 +1,78 @@
+{{define "title"}}{{.Entry.Name}} · files{{end}}
+{{define "main"}}
+{{$e := .Entry}}
+<section class="card">
+  <h1 class="filename">{{$e.Name}}</h1>
+  <p class="muted">{{size $e.Size}} · {{$e.ContentType}} · modified {{when $e.UpdatedAt}}</p>
+  <p class="row">
+    <a class="button primary" href="{{href "/raw" $e.Path}}">Download</a>
+    {{if eq .Kind "image" "pdf" "video" "audio"}}<a class="button" href="{{href "/raw" $e.Path}}?inline=1" target="_blank" rel="noopener">Open in tab</a>{{end}}
+  </p>
+</section>
+
+{{if eq .Kind "image"}}
+<figure class="preview"><img src="{{href "/raw" $e.Path}}?inline=1" alt="{{$e.Name}}"></figure>
+{{else if eq .Kind "pdf"}}
+<figure class="preview"><iframe src="{{href "/raw" $e.Path}}?inline=1" title="{{$e.Name}}"></iframe></figure>
+{{else if eq .Kind "video"}}
+<figure class="preview"><video src="{{href "/raw" $e.Path}}?inline=1" controls preload="metadata"></video></figure>
+{{else if eq .Kind "audio"}}
+<figure class="preview"><audio src="{{href "/raw" $e.Path}}?inline=1" controls preload="metadata"></audio></figure>
+{{else if eq .Kind "text"}}
+<figure class="preview"><pre>{{.Text}}</pre>{{if .Truncated}}<figcaption class="muted">Showing the first 256 KB.</figcaption>{{end}}</figure>
+{{end}}
+
+<section class="card">
+  <h2>Share</h2>
+  {{if .NewLink}}
+  <div class="newlink">
+    <p>Anyone with this link can download the file. It is shown only once.</p>
+    <p class="row"><input type="text" readonly value="{{.NewLink}}" data-select aria-label="Share link"><button type="button" data-copy>Copy</button></p>
+  </div>
+  {{end}}
+  <form method="post" action="/share" class="row">
+    <input type="hidden" name="path" value="{{$e.Path}}">
+    <label>Expires
+      <select name="ttl">
+        <option value="1h">in 1 hour</option>
+        <option value="1d">in 1 day</option>
+        <option value="7d" selected>in 7 days</option>
+        <option value="30d">in 30 days</option>
+        <option value="never">never</option>
+      </select>
+    </label>
+    <button type="submit">Create link</button>
+  </form>
+  {{if .Shares}}
+  <table class="listing shares">
+    <thead><tr><th>Created</th><th>Expires</th><th class="num">Downloads</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {{range .Shares}}
+      <tr>
+        <td>{{when .CreatedAt}}</td>
+        <td>{{if .ExpiresAt}}{{when .ExpiresAt}}{{else}}never{{end}}</td>
+        <td class="num">{{.Downloads}}</td>
+        <td>{{if .RevokedAt}}revoked{{else if .Live $.Now}}live{{else}}expired{{end}}</td>
+        <td class="actions">{{if .Live $.Now}}
+          <form method="post" action="/revoke"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="path" value="{{$e.Path}}"><button type="submit" class="small danger">Revoke</button></form>
+        {{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{end}}
+</section>
+
+<section class="card">
+  <h2>Move or rename</h2>
+  <form method="post" action="/move" class="row">
+    <input type="hidden" name="from" value="{{$e.Path}}">
+    <input type="hidden" name="then" value="view">
+    <input type="text" name="to" value="{{$e.Path}}" required aria-label="New path" class="grow">
+    <button type="submit">Move</button>
+  </form>
+  <form method="post" action="/delete" data-confirm="Delete {{$e.Name}}?">
+    <input type="hidden" name="path" value="{{$e.Path}}"><button type="submit" class="danger">Delete file</button>
+  </form>
+</section>
+{{end}}

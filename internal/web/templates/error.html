@@ -1,0 +1,8 @@
+{{define "title"}}{{.Status}} · files{{end}}
+{{define "main"}}
+<section class="card error">
+  <h1>{{.Status}}</h1>
+  <p>{{.Message}}</p>
+  <p><a href="/browse/" data-back>Go back</a> · <a href="/browse/">All files</a></p>
+</section>
+{{end}}

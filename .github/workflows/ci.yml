@@ -13,6 +13,21 @@ jobs:
   test:
     name: Build & Test
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      s3mock:
+        image: adobe/s3mock:5.2.3
+        ports: ["9090:9090"]
+    env:
+      FILES_TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
+      FILES_TEST_S3_ENDPOINT: localhost:9090
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -22,6 +37,13 @@ jobs:
         run: go build ./...
       - name: Vet
         run: go vet ./...
+      - name: Wait for s3mock
+        run: |
+          for _ in $(seq 60); do
+            curl -sf -o /dev/null http://localhost:9090/ && exit 0
+            sleep 2
+          done
+          echo "s3mock never came up" >&2; exit 1
       - name: Test
         run: go test -race ./...
 
@@ -36,3 +58,30 @@ jobs:
       - uses: golangci/golangci-lint-action@v9
         with:
           version: v2.16.0
+
+  image:
+    name: Docker image
+    # The Mac mini is arm64; build natively there rather than emulating.
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/arm64
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ghcr.io/mggarofalo/files:latest
+            ghcr.io/mggarofalo/files:sha-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
