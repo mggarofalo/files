@@ -1,0 +1,50 @@
+{{define "title"}}{{.Path}} · files{{end}}
+{{define "main"}}
+<section class="toolbar">
+  <form class="upload" method="post" action="{{href "/upload" .Path}}" enctype="multipart/form-data" data-upload data-max="{{.MaxUpload}}">
+    <label class="button primary">Upload<input type="file" name="file" multiple hidden data-picker></label>
+    <noscript><button type="submit">Send</button></noscript>
+  </form>
+  <form class="mkdir" method="post" action="/mkdir">
+    <input type="hidden" name="dir" value="{{.Path}}">
+    <input type="text" name="name" placeholder="New folder" required maxlength="255" aria-label="New folder name">
+    <button type="submit">Create</button>
+  </form>
+</section>
+
+<section class="drop" data-drop>
+  <p class="hint">Drop files anywhere to upload them here (up to {{size .MaxUpload}} each).</p>
+  <ul class="progress" data-progress></ul>
+</section>
+
+{{if .Entries}}
+<table class="listing">
+  <thead><tr><th>Name</th><th class="num">Size</th><th>Modified</th><th></th></tr></thead>
+  <tbody>
+  {{range .Entries}}
+    <tr>
+      {{if .IsDir}}
+      <td class="name dir"><a href="{{href "/browse" .Path}}">{{.Name}}/</a></td><td class="num">—</td>
+      {{else}}
+      <td class="name"><a href="{{href "/view" .Path}}">{{.Name}}</a></td><td class="num">{{size .Size}}</td>
+      {{end}}
+      <td class="muted">{{when .UpdatedAt}}</td>
+      <td class="actions">
+        {{if not .IsDir}}<a class="button small" href="{{href "/raw" .Path}}">Download</a>{{end}}
+        <button type="button" class="small" data-move="{{.Path}}">Move</button>
+        <form method="post" action="/delete" data-confirm="Delete {{.Name}}{{if .IsDir}} and everything in it{{end}}?">
+          <input type="hidden" name="path" value="{{.Path}}"><button type="submit" class="small danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p class="empty">This folder is empty.</p>
+{{end}}
+
+<form method="post" action="/move" hidden data-move-form>
+  <input type="hidden" name="from"><input type="hidden" name="to">
+</form>
+{{end}}
