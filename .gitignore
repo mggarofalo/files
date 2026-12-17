@@ -1,0 +1,25 @@
+# Go
+/files
+/bin/
+*.test
+*.out
+coverage.*
+go.work
+go.work.sum
+
+# Local env and secrets
+.env
+.env.*
+secrets/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Worktrees
+.worktrees/
+.claude/worktrees/
+
+# Claude
+.claude/settings.local.json

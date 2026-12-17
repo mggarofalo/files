@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Enable once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+if git diff --cached --name-only | grep -qE '\.go$|^go\.(mod|sum)$|\.(sql|html|js|css)$'; then
+    golangci-lint run ./...
+    go test ./...
+fi

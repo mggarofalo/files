@@ -1,0 +1,31 @@
+schema: spec-driven
+
+context: |
+  files is a single-owner file store (Go, Postgres metadata, S3-compatible
+  bytes) that the owner runs in Docker on a Mac mini behind Cloudflare Access.
+  It is public on GitHub: never commit an email address, hostname secret,
+  token or Access AUD tag; deploy-time values live in ~/docker/files.
+
+  Name each OpenSpec change `<slug>` and its branch `<type>/<slug>` so change,
+  branch and PR line up.
+
+  Branching, commits and the tests-in-the-same-PR rule are in AGENTS.md; they
+  are binding and not repeated here.
+
+rules:
+  proposal:
+    - State what is out of scope.
+    - Say whether the change adds a database migration, and whether it changes who can reach a route (Access-protected, share-link, loopback).
+  specs:
+    - Use a flat layout, `specs/<capability>/spec.md`, named for a durable behaviour (e.g. `share-links`), never for a layer, PR or task.
+    - HTTP error scenarios name the status code.
+  design:
+    - For a schema change, cover existing rows and whether the previous image can run against the new schema (migrations run at startup and are forward-only).
+  tasks:
+    - Put refactoring tasks (behaviour unchanged, tests still green) before tasks that change behaviour.
+    - Put tests in the same task as the behaviour they cover.
+
+operations:
+  archive:
+    guidance:
+      - Archive on the change's branch as the last commit before squash-merge, after every task is done, so code and specs land in one commit; main only accepts PRs, so archiving after merge would need a second PR.
