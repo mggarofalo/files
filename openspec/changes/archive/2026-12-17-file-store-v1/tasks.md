@@ -15,7 +15,7 @@
 
 - [x] 3.1 Dockerfile (static, non-root, read-only friendly) and CI job building it and publishing `ghcr.io/mggarofalo/files` from `main`; CI runs the integration tests with Postgres and s3mock services
 - [x] 3.2 `deploy/` compose, up script and idempotent Cloudflare setup (tunnel, DNS, Access app, `/s/` bypass app); documented in AGENTS.md
-- [ ] 3.3 End-to-end check on the mini: upload, list, download, preview, move, delete, share link (curl on loopback); login redirect and a share link through Cloudflare
+- [x] 3.3 End-to-end check on the mini: upload, list, download, preview, move, delete, share link (curl on loopback); login redirect and a share link through Cloudflare
 
 ## Workflow follow-up
 
